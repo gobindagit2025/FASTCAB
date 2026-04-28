@@ -1,0 +1,21 @@
+{
+    "cSpell.words": [
+        "dlat",
+        "dlon",
+        "dotenv",
+        "equalto",
+        "geopy",
+        "jsonify",
+        "Lngs",
+        "locationtojsoniflocationelsenull",
+        "Nominatim",
+        "osrm",
+        "rideelsenull",
+        "rideride",
+        "ridetojsonifactive",
+        "selectattr",
+        "socketio",
+        "vincenty",
+        "Werkzeug"
+    ]
+}

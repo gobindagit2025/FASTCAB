@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}Ride History - Driver Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-history"></i> Ride History</h1>
+        <p>Your completed rides and earnings</p>
+    </div>
+
+    <div class="history-section">
+        {% if rides %}
+            <!-- Earnings Summary Cards -->
+            <div class="earnings-summary-cards">
+                <div class="summary-card total-earnings">
+                    <div class="card-icon">
+                        <i class="fas fa-rupee-sign"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Total Earnings</h3>
+                        <p class="amount">₹{{ "%.2f"|format(rides|selectattr('status', 'equalto', 'completed')|map(attribute='fare')|sum) }}</p>
+                        <small>All time</small>
+                    </div>
+                </div>
+                
+                <div class="summary-card total-rides">
+                    <div class="card-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Total Rides</h3>
+                        <p class="amount">{{ rides|selectattr('status', 'equalto', 'completed')|list|length }}</p>
+                        <small>Completed</small>
+                    </div>
+                </div>
+                
+                <div class="summary-card avg-fare">
+                    <div class="card-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Average Fare</h3>
+                        {% set completed_rides = rides|selectattr('status', 'equalto', 'completed')|list %}
+                        {% set total_fare = completed_rides|map(attribute='fare')|sum %}
+                        {% set ride_count = completed_rides|length %}
+                        <p class="amount">₹{{ "%.2f"|format(total_fare / ride_count if ride_count > 0 else 0) }}</p>
+                        <small>Per ride</small>
+                    </div>
+                </div>
+                
+                <div class="summary-card total-distance">
+                    <div class="card-icon">
+                        <i class="fas fa-road"></i>
+                    </div>
+                    <div class="card-content">
+                        <h3>Total Distance</h3>
+                        <p class="amount">{{ "%.2f"|format(rides|selectattr('status', 'equalto', 'completed')|map(attribute='distance')|sum) }} km</p>
+                        <small>Driven</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Rides Table -->
+            <div class="rides-table-container">
+                <h3><i class="fas fa-list"></i> Ride Details</h3>
+                <div class="table-responsive">
+                    <table class="rides-table">
+                        <thead>
+                            <tr>
+                                <th>Ride ID</th>
+                                <th>Date & Time</th>
+                                <th>Rider</th>
+                                <th>From → To</th>
+                                <th>Distance</th>
+                                <th>Fare</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ride in rides %}
+                            <tr class="ride-row">
+                                <td><strong>#{{ ride.ride_id }}</strong></td>
+                                <td>{{ ride.created_at[:19] }}</td>
+                                <td>{{ ride.rider_name }}</td>
+                                <td>
+                                    <div class="route-info">
+                                        <span class="from"><i class="fas fa-circle" style="color: #10B981;"></i> {{ ride.start_location[:25] }}...</span>
+                                        <span class="to"><i class="fas fa-map-marker-alt" style="color: #EF4444;"></i> {{ ride.end_location[:25] }}...</span>
+                                    </div>
+                                </td>
+                                <td>{{ "%.2f"|format(ride.distance) }} km</td>
+                                <td class="fare-amount">₹{{ "%.2f"|format(ride.fare) }}</td>
+                                <td>
+                                    <span class="payment-badge payment-{{ ride.payment_type }}">
+                                        {% if ride.payment_type == 'cash' %}
+                                            <i class="fas fa-money-bill-wave"></i>
+                                        {% elif ride.payment_type == 'card' %}
+                                            <i class="fas fa-credit-card"></i>
+                                        {% else %}
+                                            <i class="fas fa-mobile-alt"></i>
+                                        {% endif %}
+                                        {{ ride.payment_type|capitalize }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-{{ ride.status }}">
+                                        {{ ride.status|upper }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>No ride history yet</p>
+                <a href="{{ url_for('driver.dashboard') }}" class="btn btn-primary">
+                    <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.history-section {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* Earnings Summary Cards */
+.earnings-summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.summary-card {
+    background: linear-gradient(135deg, #4F46E5, #6366F1);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    transition: transform 0.3s;
+}
+
+.summary-card:hover {
+    transform: translateY(-5px);
+}
+
+.summary-card.total-earnings {
+    background: linear-gradient(135deg, #10B981, #059669);
+}
+
+.summary-card.total-rides {
+    background: linear-gradient(135deg, #3B82F6, #2563EB);
+}
+
+.summary-card.avg-fare {
+    background: linear-gradient(135deg, #8B5CF6, #7C3AED);
+}
+
+.summary-card.total-distance {
+    background: linear-gradient(135deg, #F59E0B, #D97706);
+}
+
+.card-icon {
+    font-size: 2.5rem;
+    opacity: 0.9;
+}
+
+.card-content h3 {
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    opacity: 0.9;
+}
+
+.card-content .amount {
+    font-size: 2rem;
+    font-weight: bold;
+    margin: 0;
+}
+
+.card-content small {
+    opacity: 0.8;
+    font-size: 0.85rem;
+}
+
+/* Rides Table */
+.rides-table-container {
+    margin-top: 2rem;
+}
+
+.rides-table-container h3 {
+    color: var(--primary-color);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.rides-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.rides-table th,
+.rides-table td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.rides-table th {
+    background: var(--light-color);
+    font-weight: 600;
+    color: var(--dark-color);
+    position: sticky;
+    top: 0;
+}
+
+.ride-row:hover {
+    background: var(--light-color);
+}
+
+.route-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.route-info .from,
+.route-info .to {
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.fare-amount {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: var(--secondary-color);
+}
+
+.payment-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.payment-cash {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+.payment-card {
+    background: #DBEAFE;
+    color: #1E40AF;
+}
+
+.payment-online {
+    background: #E0E7FF;
+    color: #3730A3;
+}
+
+@media (max-width: 768px) {
+    .earnings-summary-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .rides-table {
+        font-size: 0.85rem;
+    }
+    
+    .rides-table th,
+    .rides-table td {
+        padding: 0.5rem;
+    }
+}
+</style>
+{% endblock %}

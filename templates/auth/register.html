@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Taxi Booking{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-box">
+        <div class="auth-header">
+            <i class="fas fa-user-plus"></i>
+            <h2>Create Account</h2>
+            <p>Join FastCab today</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('auth.register') }}" class="auth-form">
+            <div class="form-group">
+                <label for="name">
+                    <i class="fas fa-user"></i> Full Name
+                </label>
+                <input type="text" 
+                       id="name" 
+                       name="name" 
+                       class="form-control" 
+                       placeholder="Enter your full name"
+                       required
+                       minlength="3">
+            </div>
+            
+            <div class="form-group">
+                <label for="email">
+                    <i class="fas fa-envelope"></i> Email Address
+                </label>
+                <input type="email" 
+                       id="email" 
+                       name="email" 
+                       class="form-control" 
+                       placeholder="Enter your email"
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label for="phone">
+                    <i class="fas fa-phone"></i> Phone Number
+                </label>
+                <input type="tel" 
+                       id="phone" 
+                       name="phone" 
+                       class="form-control" 
+                       placeholder="10-digit phone number"
+                       required
+                       pattern="[0-9]{10}">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">
+                    <i class="fas fa-lock"></i> Password
+                </label>
+                <input type="password" 
+                       id="password" 
+                       name="password" 
+                       class="form-control" 
+                       placeholder="Minimum 6 characters"
+                       required
+                       minlength="6">
+            </div>
+            
+            <div class="form-group">
+                <label for="confirm_password">
+                    <i class="fas fa-lock"></i> Confirm Password
+                </label>
+                <input type="password" 
+                       id="confirm_password" 
+                       name="confirm_password" 
+                       class="form-control" 
+                       placeholder="Re-enter password"
+                       required>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-users"></i> Register as
+                </label>
+                <div class="role-selector">
+                    <label class="role-option">
+                        <input type="radio" 
+                               name="role" 
+                               value="rider" 
+                               {% if request.args.get('role') == 'rider' or not request.args.get('role') %}checked{% endif %}>
+                        <div class="role-card">
+                            <i class="fas fa-user"></i>
+                            <span>Rider</span>
+                        </div>
+                    </label>
+                    
+                    <label class="role-option">
+                        <input type="radio" 
+                               name="role" 
+                               value="driver"
+                               {% if request.args.get('role') == 'driver' %}checked{% endif %}>
+                        <div class="role-card">
+                            <i class="fas fa-car"></i>
+                            <span>Driver</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p>Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}FastCab{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <h1><i class="fas fa-taxi"></i> Welcome to FastCab</h1>
+            <p class="hero-subtitle">Your reliable ride, anytime, anywhere</p>
+            
+            {% if not current_user %}
+                <div class="hero-buttons">
+                    <a href="{{ url_for('auth.register') }}?role=rider" class="btn btn-primary btn-lg">
+                        <i class="fas fa-user"></i> Book as Rider
+                    </a>
+                    <a href="{{ url_for('auth.register') }}?role=driver" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-car"></i> Drive & Earn
+                    </a>
+                </div>
+                <p class="login-text">
+                    Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a>
+                </p>
+            {% else %}
+                <div class="hero-buttons">
+                    {% if current_user.role == 'rider' %}
+                        <a href="{{ url_for('rider.dashboard') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('driver.dashboard') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-tachometer-alt"></i> Go to Dashboard
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="features-section">
+    <div class="container">
+        <h2 class="section-title">Why Choose FastCab?</h2>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3>Quick Booking</h3>
+                <p>Book your ride in seconds with our easy-to-use interface</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Safe & Secure</h3>
+                <p>Verified drivers and secure payment options for your safety</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <h3>Affordable Rates</h3>
+                <p>Transparent pricing with no hidden charges</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <h3>Real-time Tracking</h3>
+                <p>Track your ride in real-time on the map</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-car"></i>
+                </div>
+                <h3>Multiple Vehicle Options</h3>
+                <p>Choose from Bike, Mini, Sedan, or SUV based on your needs</p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h3>24/7 Support</h3>
+                <p>Our customer support team is always here to help</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="cta-section">
+    <div class="container">
+        <h2>Ready to get started?</h2>
+        <p>Join thousands of satisfied riders and drivers</p>
+        {% if not current_user %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg">
+                <i class="fas fa-rocket"></i> Sign Up Now
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Rider Dashboard - Taxi Booking{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/map.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.css">
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1><i class="fas fa-tachometer-alt"></i> Rider Dashboard</h1>
+        <p>Welcome, {{ current_user.name }}!</p>
+    </div>
+
+    {% if active_ride %}
+        <!-- Active Ride Status -->
+        <div class="active-ride-card" id="activeRideCard">
+            <h3><i class="fas fa-car"></i> Active Ride</h3>
+            <div class="ride-info">
+                <p><strong>Status:</strong> <span class="status-badge status-{{ active_ride.status }}" id="rideStatus">{{ active_ride.status|upper }}</span></p>
+                <p><strong>From:</strong> {{ active_ride.start_location }}</p>
+                <p><strong>To:</strong> {{ active_ride.end_location }}</p>
+                <p><strong>Vehicle:</strong> {{ active_ride.vehicle_type|capitalize }}</p>
+                <p><strong>Fare:</strong> ₹{{ active_ride.fare }}</p>
+                {% if active_ride.driver_name %}
+                    <p><strong>Driver:</strong> {{ active_ride.driver_name }}</p>
+                {% else %}
+                    <p><strong>Status:</strong> <span id="waitingMessage">Searching for nearby drivers...</span></p>
+                {% endif %}
+            </div>
+            
+            {% if active_ride.status == 'pending' %}
+                <button class="btn btn-danger" onclick="cancelRide({ active_ride,ride_id })">
+                    <i class="fas fa-times"></i> Cancel Ride
+                </button>
+            {% elif active_ride.status == 'confirmed' %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i> Driver is on the way!
+                </div>
+            {% elif active_ride.status == 'completed' %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i> Ride completed successfully!
+                </div>
+                <a href="{{ url_for('rider.dashboard') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Book New Ride
+                </a>
+            {% endif %}
+            
+            <button class="btn btn-info" onclick="refreshRideStatus({ active_ride,ride_id })">
+                <i class="fas fa-sync"></i> Refresh Status
+            </button>
+        </div>
+    {% else %}
+        <!-- Booking Section -->
+        <div class="booking-section">
+            <div class="booking-card">
+                <h3><i class="fas fa-map-marker-alt"></i> Book a Ride</h3>
+                
+                <form id="bookingForm">
+                    <div class="form-group">
+                        <label for="startLocation">
+                            <i class="fas fa-circle" style="color: #28a745;"></i> Pickup Location
+                        </label>
+                        <input type="text" 
+                               id="startLocation" 
+                               class="form-control" 
+                               placeholder="Enter pickup location"
+                               required>
+                        <input type="hidden" id="startLat">
+                        <input type="hidden" id="startLng">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="endLocation">
+                            <i class="fas fa-map-marker-alt" style="color: #dc3545;"></i> Drop-off Location
+                        </label>
+                        <input type="text" 
+                               id="endLocation" 
+                               class="form-control" 
+                               placeholder="Enter destination"
+                               required>
+                        <input type="hidden" id="endLat">
+                        <input type="hidden" id="endLng">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-car"></i> Vehicle Type</label>
+                        <div class="vehicle-options">
+                            <label class="vehicle-option">
+                                <input type="radio" name="vehicleType" value="bike" checked>
+                                <div class="vehicle-card">
+                                    <i class="fas fa-motorcycle"></i>
+                                    <span>Bike</span>
+                                    <small>₹10/km</small>
+                                </div>
+                            </label>
+                            
+                            <label class="vehicle-option">
+                                <input type="radio" name="vehicleType" value="mini">
+                                <div class="vehicle-card">
+                                    <i class="fas fa-car"></i>
+                                    <span>Mini</span>
+                                    <small>₹15/km</small>
+                                </div>
+                            </label>
+                            
+                            <label class="vehicle-option">
+                                <input type="radio" name="vehicleType" value="sedan">
+                                <div class="vehicle-card">
+                                    <i class="fas fa-car-side"></i>
+                                    <span>Sedan</span>
+                                    <small>₹20/km</small>
+                                </div>
+                            </label>
+                            
+                            <label class="vehicle-option">
+                                <input type="radio" name="vehicleType" value="suv">
+                                <div class="vehicle-card">
+                                    <i class="fas fa-truck"></i>
+                                    <span>SUV</span>
+                                    <small>₹25/km</small>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-credit-card"></i> Payment Method</label>
+                        <select name="paymentType" id="paymentType" class="form-control" required>
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                            <option value="online">Online Payment</option>
+                        </select>
+                    </div>
+                    
+                    <div id="fareEstimate" class="fare-estimate" style="display:none;">
+                        <h4>Fare Estimate</h4>
+                        <p><strong>Distance:</strong> <span id="distanceText">-</span> km</p>
+                        <p><strong>Estimated Time:</strong> <span id="timeText">-</span> mins</p>
+                        <p class="fare-amount">₹<span id="fareAmount">0</span></p>
+                    </div>
+                    
+                    <button type="button" class="btn btn-info btn-block" onclick="calculateFare()" id="calculateBtn">
+                        <i class="fas fa-calculator"></i> Calculate Fare
+                    </button>
+                    
+                    <button type="submit" class="btn btn-primary btn-block" id="confirmBtn" disabled style="opacity: 0.5; cursor: not-allowed;">
+                        <i class="fas fa-check"></i> Confirm Ride
+                    </button>
+                    
+                    <small class="text-muted" id="confirmHint" style="display: block; text-align: center; margin-top: 10px;">
+                        <i class="fas fa-info-circle"></i> Please calculate fare first
+                    </small>
+                </form>
+            </div>
+            
+            <div class="map-container">
+                <div id="map"></div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet-polylinedecorator@1.6.0/dist/leaflet.polylineDecorator.js"></script>
+<script src="{{ url_for('static', filename='js/rider.js') }}"></script>
+<script>
+    const activeRide = { active_ride:tojson, if: active_ride, else: 'null' };
+</script>
+{% endblock %}
